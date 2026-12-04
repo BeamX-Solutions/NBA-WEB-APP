@@ -74,7 +74,10 @@ export function parseCertificate(value: unknown, identity: { name: string; scn: 
   if (row.revoked_at !== null && !issueDate(row.revoked_at)) return null;
   return {
     id: row.id, year: issued.year, rbin, certificateNumber: number, issuedAt: issued.date, issuedOn: issued.long,
-    documentType: document, practitioner: identity.name, scn: identity.scn,
+    documentType: document, practitioner: identity.name,
+    // The SCN the certificate was issued with, which a later approved correction does not change
+    // (branch ruling, 4 December 2026). The profile's is only a fallback for a row read without it.
+    scn: text(row.scn) ?? identity.scn,
     parties, propertyDescription: text(transaction.property_description), consideration, branch: branchName, chairman: text(branch.chairman_name) ?? "Unavailable",
     chairmanSignaturePath: text(branch.chairman_signature_url),
     revoked: row.revoked_at !== null, revocationReason: text(row.revocation_reason),

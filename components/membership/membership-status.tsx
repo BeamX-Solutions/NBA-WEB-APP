@@ -26,7 +26,7 @@ function ResubmitForm({ details }: { details: MembershipDetails }) {
   const branchOptions = [{ value: "", label: "Keep my current branch" }, ...details.branches.map((branch) => ({ value: branch.branch_code, label: branch.name }))];
   return <form action={formAction} className="mt-4 w-full text-left" noValidate>
     <TextField autoCapitalize="words" autoComplete="name" defaultValue={details.fullName} error={errors.fullName} id="membership-name" label="Full Name" name="fullName"/>
-    <TextField autoCapitalize="characters" autoComplete="off" defaultValue={details.scn} error={errors.scn} id="membership-scn" label="Supreme Court Number (SCN)" name="scn"/>
+    <TextField autoCapitalize="characters" autoComplete="off" defaultValue={details.scn} error={errors.scn} hint="Check it carefully: a certificate issued with a wrong SCN cannot be corrected, only revoked." id="membership-scn" label="Supreme Court Number (SCN)" name="scn"/>
     <TextField autoComplete="tel" defaultValue={details.phone} error={errors.phone} id="membership-phone" label="Phone Number" name="phone" type="tel"/>
     <SelectField defaultValue="" error={errors.branchCode} id="membership-branch" label="Branch (only if changing branch)" name="branchCode" options={branchOptions} placeholder="Keep my current branch"/>
     {state.message ? <p className="mb-3 text-label text-danger" role="alert">{state.message}</p> : null}
