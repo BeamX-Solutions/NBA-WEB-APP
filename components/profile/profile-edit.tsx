@@ -9,6 +9,8 @@ import { SelectField, TextField } from "@/components/mobile/field";
 import { Screen, ScreenHeading, SectionTitle } from "@/components/mobile/screen";
 import { Notice, type NoticeTone } from "@/components/mobile/states";
 import { ProfileAvatar } from "@/components/profile/avatar";
+import { ScnChangeCard } from "@/components/profile/scn-change";
+import type { ScnChange } from "@/lib/profile/scn-change";
 import type { PractitionerProfile } from "@/lib/profile/types";
 import { nigerianStates } from "@/lib/profile/validation";
 import { useOnline } from "@/lib/use-online";
@@ -23,8 +25,8 @@ function readAvatarResponse(value: unknown): { message: string; url?: string } {
   return { message: typeof record.message === "string" ? record.message : "The photo could not be uploaded. Try again.", url: typeof record.url === "string" ? record.url : undefined };
 }
 
-/** mobile profile/edit: photo, personal, bank and professional details. */
-export function ProfileEdit({ profile }: { profile: PractitionerProfile }) {
+/** mobile profile/edit: photo, SCN, personal, bank and professional details. `scnChange` is undefined when it could not be read. */
+export function ProfileEdit({ profile, scnChange }: { profile: PractitionerProfile; scnChange: ScnChange | null | undefined }) {
   const router = useRouter();
   const online = useOnline();
   const [state, formAction, pending] = useActionState(updateProfileAction, initialState);
@@ -79,11 +81,12 @@ export function ProfileEdit({ profile }: { profile: PractitionerProfile }) {
       <p className="mt-2 text-caption text-text-muted">JPG, PNG or WebP. Max size of 2MB.</p>
     </Card>
 
+    <ScnChangeCard canRequest={profile.branchId !== null} currentScn={profile.scn} latest={scnChange}/>
+
     <form action={formAction} noValidate>
       <Card className="mb-4">
         <SectionTitle underline>Personal Information</SectionTitle>
         <TextField autoCapitalize="words" autoComplete="name" defaultValue={profile.fullName} error={fieldErrors.fullName} id="profile-name" label="Full Name" name="fullName"/>
-        <TextField hint="SCN cannot be changed once verified." id="profile-scn" label="Supreme Court Number (SCN)" locked readOnly value={profile.scn}/>
         <TextField hint="Your sign-in email cannot be changed from this profile." id="profile-email" label="Email Address" locked readOnly value={profile.email}/>
         <TextField autoComplete="tel" defaultValue={profile.phone} error={fieldErrors.phone} id="profile-phone" label="Phone Number" name="phone" placeholder="+234 800 000 0000" type="tel"/>
       </Card>

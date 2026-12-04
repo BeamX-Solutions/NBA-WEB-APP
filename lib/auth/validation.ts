@@ -1,4 +1,4 @@
-export type RegisterField = "branch" | "confirmation" | "email" | "fullName" | "password" | "phone" | "scn";
+export type RegisterField = "branch" | "confirmation" | "email" | "fullName" | "password" | "phone" | "scn" | "scnConfirmation";
 export type RegisterFieldErrors = Partial<Record<RegisterField, string>>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,6 +45,7 @@ export function validateRegistration(values: {
   password: string;
   phone: string;
   scn: string;
+  scnConfirmation: string;
 }): RegisterFieldErrors {
   const errors: RegisterFieldErrors = {};
   if (values.fullName.trim().length < 2) errors.fullName = "Enter your full name.";
@@ -52,6 +53,9 @@ export function validateRegistration(values: {
   if (emailError) errors.email = emailError;
   if (!phonePattern.test(values.phone.trim())) errors.phone = "Enter a valid phone number.";
   if (!scnPattern.test(values.scn.trim())) errors.scn = "Enter a valid Supreme Court Number.";
+  // Typed twice, as a password is: it is printed on every certificate, and one issued with a wrong SCN
+  // cannot be corrected, only revoked (branch ruling, 4 December 2026).
+  else if (values.scnConfirmation.trim().toLowerCase() !== values.scn.trim().toLowerCase()) errors.scnConfirmation = "The two SCNs do not match. Check it against your Call to Bar records.";
   if (!values.branchSelected) errors.branch = "Select your NBA branch.";
   const passwordError = validatePassword(values.password);
   if (passwordError) errors.password = passwordError;

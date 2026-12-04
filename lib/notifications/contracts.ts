@@ -15,6 +15,9 @@ export const NOTIFICATION_KINDS = [
   "free_trial_started",
   "free_trial_ending",
   "free_trial_last_day",
+  // The branch's decision on an SCN change (NBA APP 20261203100000).
+  "scn_change_approved",
+  "scn_change_rejected",
 ] as const;
 
 export type NotificationKind = typeof NOTIFICATION_KINDS[number];
@@ -45,6 +48,8 @@ const presentation: Record<NotificationKind, { icon: string; tone: NotificationT
   free_trial_started: { icon: "card-giftcard", tone: "success" },
   free_trial_ending: { icon: "schedule", tone: "warning" },
   free_trial_last_day: { icon: "alarm", tone: "warning" },
+  scn_change_approved: { icon: "badge", tone: "success" },
+  scn_change_rejected: { icon: "badge", tone: "danger" },
 };
 
 export function notificationPresentation(kind: NotificationKind): { icon: string; tone: NotificationTone } {

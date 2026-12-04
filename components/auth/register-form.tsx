@@ -7,7 +7,7 @@ import { Button, ButtonLink } from "@/components/mobile/button";
 import { Card } from "@/components/mobile/card";
 import { SelectField, TextField } from "@/components/mobile/field";
 import { ScreenHeading } from "@/components/mobile/screen";
-import { IconCircle } from "@/components/mobile/states";
+import { IconCircle, Notice } from "@/components/mobile/states";
 import { listSignupBranches, type SignupBranch } from "@/lib/auth/branches";
 import { friendlyAuthError } from "@/lib/auth/errors";
 import { normalizeEmail, validateRegistration, type RegisterField, type RegisterFieldErrors } from "@/lib/auth/validation";
@@ -56,8 +56,9 @@ export function RegisterForm() {
     const email = normalizeEmail(String(form.get("email") ?? ""));
     const phone = String(form.get("phone") ?? "").trim();
     const scn = String(form.get("scn") ?? "").trim();
+    const scnConfirmation = String(form.get("scnConfirmation") ?? "").trim();
     const branch = branches.find((item) => item.branch_code === branchCode);
-    const nextErrors = validateRegistration({ branchSelected: Boolean(branch), confirmation, email, fullName, password, phone, scn });
+    const nextErrors = validateRegistration({ branchSelected: Boolean(branch), confirmation, email, fullName, password, phone, scn, scnConfirmation });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !branch) return;
 
@@ -114,6 +115,8 @@ export function RegisterForm() {
         <TextField autoComplete="email" error={errors.email} id="register-email" label="Official Email Address" name="email" onChange={() => clearError("email")} placeholder="jane.doe@example.com" type="email"/>
         <TextField autoComplete="tel" error={errors.phone} id="register-phone" label="Phone Number" name="phone" onChange={() => clearError("phone")} placeholder="+234 800 000 0000" type="tel"/>
         <TextField autoCapitalize="characters" error={errors.scn} id="register-scn" label="Supreme Court Number (SCN)" name="scn" onChange={() => clearError("scn")} placeholder="SCN-123456"/>
+        <TextField autoCapitalize="characters" autoComplete="off" error={errors.scnConfirmation} id="register-scn-confirm" label="Confirm SCN" name="scnConfirmation" onChange={() => clearError("scnConfirmation")} onPaste={(event) => event.preventDefault()} placeholder="Type it again" spellCheck={false}/>
+        <Notice className="mb-4" tone="warning">Check your SCN carefully. It is printed on every certificate issued to you, and a certificate issued with a wrong SCN cannot be corrected. It can only be revoked, on your application to your branch.</Notice>
         <SelectField disabled={branchLoading || branchLoadError || !branches.length || pending} error={branchError} hint="Your branch approves your account before you can use the app. Ask your branch secretariat if you are unsure which to choose." id="register-branch" label="NBA Branch" onChange={(value) => { setBranchCode(value); clearError("branch"); }} options={branches.map((branch) => ({ value: branch.branch_code, label: branch.name }))} placeholder={branchPlaceholder} value={branchCode}/>
         {branchLoadError ? <div className="mb-4"><Button onClick={retryBranches} variant="outline">Retry loading branches</Button></div> : null}
         <TextField autoComplete="new-password" error={errors.password} id="register-password" label="Password" onChange={(event) => { setPassword(event.target.value); clearError("password"); }} placeholder="At least 8 characters" type="password" value={password}/>

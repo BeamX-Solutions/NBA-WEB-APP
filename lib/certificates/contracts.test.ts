@@ -25,6 +25,11 @@ test("issued records retain actual branch, identity, kobo precision and legacy c
   assert.equal(parsed.issuedOn, "4 September 2026");
 });
 
+test("a certificate shows the SCN it was issued with, not a later correction", () => {
+  assert.equal(parseCertificate({ ...row, scn: "SCN/AT-ISSUE" }, { ...identity, scn: "SCN/CORRECTED" })!.scn, "SCN/AT-ISSUE");
+  assert.equal(parseCertificate({ ...row, scn: null }, identity)!.scn, identity.scn);
+});
+
 test("malformed and unverified certificates cannot become issued UI records", () => {
   for (const value of [null, { ...row, id: "sample-0001" }, { ...row, issued_at: "bad" }, { ...row, revoked_at: "bad" }, { ...row, transactions: null }, { ...row, transactions: { ...row.transactions, status: "pending_verification" } }, { ...row, transactions: { ...row.transactions, consideration: Number.MAX_SAFE_INTEGER + 1 } }, { ...row, transactions: { ...row.transactions, document_type: "unknown" } }]) assert.equal(parseCertificate(value, identity), null);
   const revoked = parseCertificate({ ...row, revoked_at: "2026-09-05T00:00:00Z", revocation_reason: "Withdrawn" }, identity)!;
